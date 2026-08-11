@@ -1,0 +1,32 @@
+# 模拟交易数据 (包含账户/资金/交易记录)
+data/paper_trading/account.json
+data/paper_trading/adaptation.json
+data/paper_trading/qtable_position.json
+data/paper_trading/watchlist.json
+data/sync_log.json
+
+# 数据库 (1.1GB)
+data/market.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 备份
+backups/
+
+# IDE
+.vscode/
+.idea/
+
+# 临时文件
+*.broken
+*_restored.py
+*.tmp
+
+# 环境变量 (包含API key)
+.env
+
+# 废弃
+dashboard.py

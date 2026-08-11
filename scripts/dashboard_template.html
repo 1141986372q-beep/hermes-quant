@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hermes Quant · 模拟交易面板</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{--navy:#061b31;--purple:#533afd;--phover:#4434d4;--white:#fff;--bg:#f7f8fa;--border:#e5edf5;--text:#273951;--dim:#64748d;--green:#15be53;--red:#ea2261;--warn:#f0b429;--shadow:0 1px 3px rgba(50,50,93,.08);--shadow-lg:0 8px 24px rgba(50,50,93,.1);--r:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased}
+.container{max-width:1240px;margin:0 auto;padding:28px 32px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.header h1{font-size:22px;font-weight:700;color:var(--navy);letter-spacing:-0.3px}
+.header .meta{font-size:12px;color:var(--dim);background:var(--white);padding:6px 14px;border-radius:20px;border:1px solid var(--border)}
+.tabs{display:flex;gap:2px;margin-bottom:28px;background:var(--white);padding:3px;border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--border)}
+.tab{padding:9px 22px;font-size:13px;font-weight:500;color:var(--dim);cursor:pointer;border:none;background:none;border-radius:6px;transition:all .2s}
+.tab.active{background:linear-gradient(135deg,#533afd,#7c5cfc);color:var(--white);box-shadow:0 2px 8px rgba(83,58,253,.3)}
+.tab:hover:not(.active){color:var(--navy);background:rgba(83,58,253,.05)}
+.tab-panel{display:none}.tab-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:28px}
+.kpi{background:var(--white);border-radius:var(--r);padding:20px 18px;box-shadow:var(--shadow);border:1px solid var(--border);transition:box-shadow .2s}
+.kpi:hover{box-shadow:var(--shadow-lg)}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:6px;font-weight:500}
+.kpi-value{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-0.5px}
+.kpi-delta{font-size:11px;margin-top:5px;font-weight:500}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin-bottom:20px}
+.pos-card{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.pos-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(135deg,#533afd,#7c5cfc);opacity:0;transition:opacity .2s}
+.pos-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.pos-card:hover::before{opacity:1}
+.pos-card .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pos-card .name{font-size:15px;font-weight:700;color:var(--navy)}
+.pos-card .code{font-size:11px;color:var(--dim);margin-left:6px;font-weight:500}
+.pos-card .chg{font-size:13px;font-weight:600}
+.pos-card .meta{font-size:12px;color:var(--dim)}
+.pos-card .pnl-val{font-size:16px;font-weight:800}
+.trade-list{background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.trade-item{display:flex;align-items:center;padding:12px 18px;gap:14px;font-size:12px;border-bottom:1px solid var(--border);flex-wrap:wrap;transition:background .1s}
+.trade-item:hover{background:#fafbfc}
+.trade-item:last-child{border-bottom:none}
+.trade-act{font-weight:700;min-width:44px;font-size:11px}
+.score-tag{padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700}
+.score-high{background:rgba(21,190,83,.12);color:var(--green)}.score-mid{background:rgba(240,180,41,.12);color:var(--warn)}.score-low{background:rgba(234,34,97,.12);color:var(--red)}
+.chart-box{background:var(--white);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:18px}
+.chart-box h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px}
+.echart{width:100%;height:220px}
+.echart-sm{width:100%;height:160px}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:100;justify-content:center;align-items:flex-start;padding-top:20px;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:12px;padding:32px;max-width:780px;width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h2{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.modal .close{float:right;background:none;border:none;font-size:24px;cursor:pointer;color:var(--dim);transition:color .2s;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.modal .close:hover{color:var(--navy);background:var(--bg)}
+.modal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.modal-item{padding:14px;background:var(--bg);border-radius:var(--r)}
+.modal-item .ml{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.modal-item .mv{font-size:17px;font-weight:700;color:var(--navy)}
+.score-bd{display:flex;gap:6px;height:30px;margin:10px 0;border-radius:6px;overflow:hidden}
+.score-sg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+.news-item{font-size:12px;color:var(--dim);padding:6px 0;border-bottom:1px solid var(--border);line-height:1.5}
+.news-item:last-child{border-bottom:none}
+.chip-item{display:inline-block;padding:4px 10px;background:var(--bg);border-radius:4px;font-size:11px;margin:2px 4px 2px 0;color:var(--text)}
+.debate-section{margin:12px 0}
+.debate-section h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.debate-bull{background:rgba(21,190,83,.06);border-left:3px solid var(--green);padding:10px 14px;border-radius:0 6px 6px 0;margin:4px 0;font-size:12px}
+.debate-bear{background:rgba(234,34,97,.06);border-left:3px solid var(--red);padding:10px 14px;border-radius:0 6px 6px 0;margin:4px 0;font-size:12px}
+.debate-conclusion{font-size:15px;font-weight:700;padding:10px 0;text-align:center}
+.flow-indicator{display:flex;gap:12px;align-items:center;margin:6px 0}
+.flow-badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600}
+.flow-in{background:rgba(21,190,83,.12);color:var(--green)}
+.flow-out{background:rgba(234,34,97,.12);color:var(--red)}
+.footer{text-align:center;padding:36px 0 12px;font-size:11px;color:var(--dim);letter-spacing:.2px}
+</style>
+</head>
+<body><div class="container">
+
+<div class="header"><h1>📊 Hermes Quant <span>模拟交易面板</span></h1><div class="meta">__TIMESTAMP__ · 盘后</div></div>
+
+<div class="tabs">
+    <button class="tab active" onclick="switchTab('overview')">📊 概览</button>
+    <button class="tab" onclick="switchTab('trades')">📋 交易记录</button>
+    <button class="tab" onclick="switchTab('analysis')">📈 评分分析</button><button class="tab" onclick="switchTab('report')">📋 报表</button>
+</div>
+
+<div id="tab-overview" class="tab-panel active">
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin:8px 0 14px;display:flex;align-items:center;gap:8px;">💼 持仓盈亏 <span style="font-weight:400;color:var(--dim);font-size:12px;">点击卡片查看深度分析</span><span id="pos-total" style="margin-left:auto;font-size:14px;"></span></h3>
+    <div class="pos-grid" id="pos-grid"></div>
+    <div class="chart-box"><h3>📈 净值走势 (ECharts)</h3><div class="echart" id="navChart"></div></div>
+</div>
+
+<div id="tab-trades" class="tab-panel"><div class="chart-box"><h3>📋 全部交易记录</h3><div class="trade-list" id="trade-list"></div></div></div>
+
+<div id="tab-analysis" class="tab-panel">
+    <div class="chart-box"><h3>📊 买入评分分布</h3><div class="echart-sm" id="scoreChart"></div></div>
+</div>
+
+<div id="tab-report" class="tab-panel"><div class="chart-box"><h3>📊 业绩报表</h3><div id="report-content"></div></div></div>
+<div class="modal-overlay" id="modal"><div class="modal"><button class="close" onclick="closeModal()">&times;</button><div id="modal-content"></div></div></div>
+<div class="footer">Hermes Quant v3.2 · 初始资金 ¥50,000 · ECharts + 多空辩论 + 资金流 · __TIMESTAMP__</div>
+</div>
+
+<script>
+var DATA={cash:__CASH__,totalValue:__TOTAL_VALUE__,totalReturn:__TOTAL_RETURN__,metrics:__METRICS_JSON__,
+    totalPnl:__TOTAL_PNL__,totalPnlPct:__TOTAL_PNL_PCT__,totalMv:__TOTAL_MV__,realizedPnl:__REALIZED_PNL__,
+    positions:__POSITIONS_JSON__,trades:__TRADES_JSON__,snapshots:__SNAPSHOTS_JSON__,buyScores:__BUY_SCORES_JSON__,initCapital:50000};
+function fmt(n,d){return n.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function pc(v){return v>=0?'#15be53':'#ea2261'}
+
+// KPI Grid
+(function(){
+var rc=pc(DATA.totalReturn),h='';
+h+='<div class="kpi"><div class="kpi-label">总资产</div><div class="kpi-value">¥'+fmt(DATA.totalValue,0)+'</div><div class="kpi-delta" style="color:'+rc+'">'+fmt(DATA.totalReturn,2)+'%</div></div>';
+h+='<div class="kpi"><div class="kpi-label">现金</div><div class="kpi-value">¥'+fmt(DATA.cash,0)+'</div><div class="kpi-delta" style="color:var(--dim)">可用</div></div>';
+h+='<div class="kpi"><div class="kpi-label">持仓总市值</div><div class="kpi-value">¥'+fmt(DATA.totalMv,0)+'</div><div class="kpi-delta" style="color:var(--dim)">'+DATA.positions.length+'只</div></div>';
+var rpc2=pc(DATA.realizedPnl);
+h+='<div class="kpi"><div class="kpi-label">已实现盈亏</div><div class="kpi-value" style="color:'+rpc2+'">¥'+fmt(DATA.realizedPnl,0)+'</div><div class="kpi-delta" style="color:var(--dim)">卖'+DATA.trades.filter(function(t){return t.action==='SELL'}).length+'笔</div></div>';
+h+='<div class="kpi"><div class="kpi-label">交易数</div><div class="kpi-value">'+DATA.trades.length+'</div><div class="kpi-delta" style="color:var(--dim)">买'+DATA.trades.filter(function(t){return t.action==='BUY'}).length+'卖'+DATA.trades.filter(function(t){return t.action==='SELL'}).length+'</div></div>';
+var as=DATA.buyScores.length?Math.round(DATA.buyScores.reduce(function(a,b){return a+b},0)/DATA.buyScores.length):'—';
+var mi=DATA.buyScores.length?Math.min.apply(null,DATA.buyScores):'—';var mx=DATA.buyScores.length?Math.max.apply(null,DATA.buyScores):'—';
+h+='<div class="kpi"><div class="kpi-label">评分区间</div><div class="kpi-value">'+mi+'-'+mx+'</div><div class="kpi-delta" style="color:var(--dim)">均'+as+'</div></div>';
+document.getElementById('kpi-grid').innerHTML=h;
+})();
+
+// Positions
+(function(){
+var ph='',tp=0,tm=0;
+DATA.positions.forEach(function(p){
+ph+='<div class="pos-card" onclick="showAnalysis(\''+p.symbol+'\')"><div class="row"><span><span class="name">'+p.name+'</span><span class="code">'+p.symbol+'</span></span><span class="chg" style="color:'+pc(p.chgPct)+'">'+fmt(p.chgPct,2)+'%</span></div><div class="meta">'+p.shares+'股 / ¥'+fmt(p.avgCost,2)+'</div><div class="row" style="margin-top:6px"><span class="meta">市值 ¥'+fmt(p.marketValue,0)+'</span><span class="pnl-val" style="color:'+pc(p.pnl)+'">¥'+fmt(p.pnl,0)+' ('+fmt(p.pnlPct,2)+'%)</span></div></div>';
+tp+=p.pnl;tm+=p.marketValue;
+});
+document.getElementById('pos-grid').innerHTML=ph||'<p style="color:var(--dim);padding:20px;">暂无持仓</p>';
+document.getElementById('pos-total').innerHTML='<span style="color:'+pc(tp)+'">合计浮盈 ¥'+fmt(tp,0)+' ('+fmt(DATA.totalPnlPct,2)+'%)</span><span style="color:var(--dim);font-size:12px;margin-left:12px;">总市值 ¥'+fmt(tm,0)+'</span>';
+})();
+
+// Trades
+(function(){
+var th='';
+DATA.trades.forEach(function(t){
+var sc=t.score>=60?'score-high':(t.score>=40?'score-mid':'score-low');
+var ph2=t.pnl!==null?'<span style="color:'+(t.pnl>=0?'#15be53':'#ea2261')+';font-weight:700;">¥'+fmt(t.pnl,0)+'</span>':'';
+th+='<div class="trade-item"><span class="trade-act" style="color:'+(t.action==='BUY'?'#15be53':'#ea2261')+'">'+(t.action==='BUY'?'▲':'▼')+' '+t.action+'</span><span style="font-weight:600;">'+t.name+'</span><span style="color:var(--dim)">'+t.symbol+'</span><span>'+t.shares+'股 @ ¥'+fmt(t.price,2)+'</span><span class="score-tag '+sc+'">'+t.score+'</span>'+ph2+'<span style="color:var(--dim);margin-left:auto;font-size:11px;">'+t.time+'</span></div>';
+});
+document.getElementById('trade-list').innerHTML=th||'<p style="color:var(--dim);padding:20px;">暂无交易记录</p>';
+})();
+
+// ECharts: Net Value
+function drawNavECharts(){
+var dom=document.getElementById('navChart');if(!dom||!DATA.snapshots||!DATA.snapshots.length)return;
+var chart=echarts.init(dom);
+var dates=DATA.snapshots.map(function(s){return s.date.slice(5);});
+var values=DATA.snapshots.map(function(s){return s.total_value;});
+var baseline=new Array(dates.length).fill(DATA.initCapital);
+chart.setOption({
+    tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/>净值: ¥'+fmt(p[0].value,0);}},
+    grid:{left:60,right:20,top:10,bottom:30},
+    xAxis:{type:'category',data:dates,axisLabel:{color:'#64748d',fontSize:10}},
+    yAxis:{type:'value',axisLabel:{color:'#64748d',fontSize:10,formatter:function(v){return '¥'+(v/1000).toFixed(0)+'k';}}},
+    series:[
+        {name:'净值',type:'line',data:values,smooth:true,lineStyle:{color:'#533afd',width:2.5},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(83,58,253,0.2)'},{offset:1,color:'rgba(83,58,253,0.02)'}]}},symbol:'none'},
+        {name:'初始资金',type:'line',data:baseline,lineStyle:{color:'#64748d',type:'dashed',width:1},symbol:'none'}
+    ]
+});
+window.addEventListener('resize',function(){chart.resize();});
+}
+// ECharts: Score Distribution
+function drawScoreECharts(){
+var dom=document.getElementById('scoreChart');if(!dom||!DATA.buyScores.length)return;
+var chart=echarts.init(dom);
+var ss=DATA.buyScores.slice().sort(function(a,b){return a-b;});
+chart.setOption({
+    tooltip:{trigger:'axis'},grid:{left:40,right:10,top:10,bottom:25},
+    xAxis:{type:'category',data:ss.map(function(_,i){return i+1;}),axisLabel:{color:'#64748d',fontSize:9}},
+    yAxis:{type:'value',axisLabel:{color:'#64748d',fontSize:9}},
+    series:[{type:'bar',data:ss.map(function(s){return{value:s,itemStyle:{color:s>=60?'#15be53':(s>=40?'#f0b429':'#ea2261')}};}),barWidth:'70%'}]
+});
+window.addEventListener('resize',function(){chart.resize();});
+}
+
+setTimeout(function(){drawNavECharts();drawScoreECharts();renderReport();},200);
+function renderReport(){
+    var m=DATA.metrics;if(!m||!m.days||m.days<1){document.getElementById('report-content').innerHTML='<p style="color:var(--dim)">暂无足够数据生成报表</p>';return;}
+    var h='<div class="modal-grid">';
+    h+='<div class="modal-item"><div class="ml">累计收益</div><div class="mv" style="color:'+pc(m.total_return)+'">'+fmt(m.total_return,2)+'%</div></div>';
+    h+='<div class="modal-item"><div class="ml">最大回撤</div><div class="mv" style="color:#ea2261">'+fmt(Math.abs(m.max_dd),2)+'%</div></div>';
+    h+='<div class="modal-item"><div class="ml">夏普比率</div><div class="mv">'+fmt(m.sharpe,2)+'</div></div>';
+    h+='<div class="modal-item"><div class="ml">胜率</div><div class="mv">'+m.win_rate+'%</div></div>';
+    h+='<div class="modal-item"><div class="ml">交易总数</div><div class="mv">'+m.total_trades+'</div></div>';
+    h+='<div class="modal-item"><div class="ml">运行天数</div><div class="mv">'+m.days+'</div></div>';
+    h+='<div class="modal-item"><div class="ml">最佳日</div><div class="mv" style="color:#15be53">+'+fmt(m.best_day,2)+'%</div></div>';
+    h+='<div class="modal-item"><div class="ml">最差日</div><div class="mv" style="color:#ea2261">'+fmt(m.worst_day,2)+'%</div></div>';
+    h+='</div>';
+    document.getElementById('report-content').innerHTML=h;
+}
+
+// Tabs
+function switchTab(n){
+document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+event.target.classList.add('active');document.getElementById('tab-'+n).classList.add('active');
+setTimeout(function(){drawNavECharts();drawScoreECharts();},100);
+}
+
+// Analysis Modal
+function showAnalysis(sym){
+var p=DATA.positions.find(function(x){return x.symbol===sym;});
+if(!p||!p.analysis||!Object.keys(p.analysis).length){alert('暂无分析数据');return;}
+var a=p.analysis,sc=a.score>=60?'#15be53':(a.score>=40?'#f0b429':'#ea2261'),h='';
+h='<h2>🔬 '+p.name+' ('+sym+')<span style="font-size:13px;font-weight:400;color:var(--dim);margin-left:auto">'+p.shares+'股 | ¥'+fmt(p.marketValue,0)+'</span></h2>';
+h+='<div class="modal-grid">';
+h+='<div class="modal-item"><div class="ml">综合评分</div><div class="mv" style="color:'+sc+'">'+a.score+'</div></div>';
+h+='<div class="modal-item"><div class="ml">现价 / 涨跌</div><div class="mv">¥'+fmt(p.price,2)+' <span style="font-size:12px;color:'+pc(p.chgPct)+'">'+fmt(p.chgPct,2)+'%</span></div></div>';
+h+='<div class="modal-item"><div class="ml">RSI / KDJ-J</div><div class="mv">'+a.rsi+' / '+a.j_now+'</div></div>';
+h+='<div class="modal-item"><div class="ml">MACD</div><div class="mv" style="color:'+(a.macd_val>a.macd_signal?'#15be53':'#ea2261')+'">'+(a.macd_val>a.macd_signal?'🟢 金叉':'🔴 死叉')+'</div></div>';
+h+='<div class="modal-item"><div class="ml">PE / PB / ROE</div><div class="mv">'+a.pe+' / '+a.pb+' / '+a.roe+'%</div></div>';
+h+='<div class="modal-item"><div class="ml">MA60 趋势</div><div class="mv">'+(a.ma60_above?'↑ 上方':'↓ 下方')+'</div></div>';
+h+='</div>';
+
+// Score breakdown
+var tot=Math.abs(a.trend_score)+Math.abs(a.risk_penalty)+Math.abs(a.volume_bonus||0)+Math.abs(a.quality_bonus||0)+Math.abs(a.eps_penalty||0)||1;
+h+='<h4 style="font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 8px;">📊 评分拆解</h4><div class="score-bd">';
+h+='<div class="score-sg" style="width:'+(Math.abs(a.trend_score)/tot*100)+'%;background:#533afd">趋势'+a.trend_score+'</div>';
+h+='<div class="score-sg" style="width:'+(Math.abs(a.risk_penalty)/tot*100)+'%;background:#ea2261">风险'+a.risk_penalty+'</div>';
+h+='<div class="score-sg" style="width:'+(Math.abs(a.volume_bonus||0)/tot*100)+'%;background:#15be53">量能'+(a.volume_bonus||0)+'</div>';
+h+='<div class="score-sg" style="width:'+(Math.abs(a.quality_bonus||0)/tot*100)+'%;background:#f0b429">质量'+(a.quality_bonus||0)+'</div>';
+h+='<div class="score-sg" style="width:'+(Math.abs(a.eps_penalty||0)/tot*100)+'%;background:#64748d">EPS'+(a.eps_penalty||0)+'</div></div>';
+
+// Debate
+if(a.debate){
+var d=a.debate;
+h+='<div class="debate-section"><h4 style="color:var(--navy)">🐂🐻 牛熊辩论</h4>';
+if(d.bull_points&&d.bull_points.length){d.bull_points.forEach(function(bp){h+='<div class="debate-bull">🐂 '+bp+'</div>';});}
+if(d.bear_points&&d.bear_points.length){d.bear_points.forEach(function(bp){h+='<div class="debate-bear">🐻 '+bp+'</div>';});}
+var cc=d.conclusion||'观望';var ccc=cc.indexOf('买入')>=0?'#15be53':(cc.indexOf('卖出')>=0?'#ea2261':'#f0b429');
+h+='<div class="debate-conclusion" style="color:'+ccc+'">📌 综合结论: '+cc+'</div></div>';
+}
+
+// Fund flow
+if(a.fund_flow){
+var ff=a.fund_flow;
+h+='<h4 style="font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 8px;">💰 资金流向</h4>';
+var trend=ff.trend||'';
+var fc=trend.indexOf('流入')>=0?'#15be53':(trend.indexOf('流出')>=0?'#ea2261':'var(--dim)');
+h+='<div class="flow-indicator"><span class="flow-badge '+(trend.indexOf('流入')>=0?'flow-in':'flow-out')+'">'+trend+'</span>';
+h+='<span style="font-size:12px;color:var(--dim)">主力净额: </span><span style="font-weight:700;color:'+fc+'">¥'+fmt(ff.main_net||0,0)+'</span>';
+h+='<span style="font-size:12px;color:var(--dim)">占比: '+(ff.main_pct||0)+'%</span></div>';
+}
+
+// News + Chip
+if(a.news&&a.news.length){h+='<h4 style="font-size:13px;font-weight:700;color:var(--navy);margin:18px 0 8px;">📰 消息面</h4>';a.news.forEach(function(n){h+='<div class="news-item">'+n+'</div>';});}
+if(a.chip&&Object.keys(a.chip).length){h+='<h4 style="font-size:13px;font-weight:700;color:var(--navy);margin:18px 0 8px;">📦 筹码面</h4><div>';Object.keys(a.chip).forEach(function(k){h+='<span class="chip-item"><b>'+k+'</b>: '+a.chip[k]+'</span>';});h+='</div>';}
+
+h+='<p style="font-size:10px;color:var(--dim);margin-top:14px;">Sina财经+本地量化 · 不构成投资建议</p>';
+document.getElementById('modal-content').innerHTML=h;document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1786025663612,
+    "symbol": "001308",
+    "target": 19.86,
+    "direction": "above",
+    "note": "突破MA60",
+    "active": true,
+    "created": "2026-08-06 22:14",
+    "triggered": false
+  },
+  {
+    "id": 1786025663613,
+    "symbol": "001308",
+    "target": 17.71,
+    "direction": "below",
+    "note": "跌破MA20",
+    "active": true,
+    "created": "2026-08-06 22:14",
+    "triggered": false
+  }
+]

@@ -1,0 +1,41 @@
+==================================================
+📊 A股每日复盘报告 — 2026年08月03日 15:06
+==================================================
+
+## 一、市场概况
+  error: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+## 二、主要指数
+  ❌ 获取失败: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+## 三、热门行业板块 (Top 5)
+  ❌ 获取失败: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+## 四、热门概念板块 (Top 5)
+  ❌ 获取失败: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+## 五、涨停板分析
+  今日涨停: 75 只
+  📌 德龙汇能(000593) 涨幅9.988180160522461%  连板2
+  📌 天娱数科(002354) 涨幅9.984639167785645%  连板2
+  📌 传智教育(003032) 涨幅9.988649368286133%  连板6
+  📌 欣天科技(300615) 涨幅20.02301597595215%  连板1
+  📌 恒银科技(603106) 涨幅10.0401611328125%  连板2
+  📌 富瀚微(300613) 涨幅20.00711441040039%  连板1
+  📌 利柏特(605167) 涨幅10.007638931274414%  连板1
+  📌 高争民爆(002827) 涨幅10.0%  连板4
+  📌 中岩大地(003001) 涨幅9.979209899902344%  连板2
+  📌 立航科技(603261) 涨幅10.002202987670898%  连板2
+
+## 六、主力资金净流入 (Top 10)
+  ❌ 获取失败: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+## 七、选股筛选
+  突破前高候选: ❌ 获取失败 (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+  MACD金叉候选: ❌ 获取失败 (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+  超跌反弹候选: ❌ 获取失败 (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+
+--------------------------------------------------
+⚠️ 声明：以上分析仅供参考，不构成投资建议。投资有风险，入市需谨慎。
+数据来源：东方财富 (AKShare) | 数据可能有15分钟延迟
+==================================================
